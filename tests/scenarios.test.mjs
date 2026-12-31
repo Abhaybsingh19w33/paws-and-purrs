@@ -78,6 +78,12 @@ test('Page 3 (PhotoMosaic): peek toggle has no double-trigger and releases touch
   assert.match(jsx, /const maxH = isMobile \? Math\.max\(220, H - 230\)/);
 });
 
+test('Mobile tap highlight blue flash is disabled globally', () => {
+  const css = read('src/index.css');
+  assert.match(css, /-webkit-tap-highlight-color:\s*transparent;/);
+  assert.match(css, /user-select:\s*none;/);
+});
+
 test('Production build output uses bundled relative assets (never raw /src/main.jsx)', () => {
   const distIndex = read('dist/index.html');
   assert.doesNotMatch(distIndex, /\/src\/main\.jsx/);
