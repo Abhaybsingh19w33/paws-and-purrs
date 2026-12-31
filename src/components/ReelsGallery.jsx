@@ -24,6 +24,11 @@ function ReelSlide({ pet, isFav, onToggleFavorite }) {
   return (
     <section className="reel-slide" onClick={handleTap}>
       <div className="reel-media-wrap">
+        <div
+          className="reel-blur-bg"
+          style={{ backgroundImage: `url("${pet.url}")` }}
+          aria-hidden="true"
+        />
         <img
           src={pet.url}
           alt={pet.name}

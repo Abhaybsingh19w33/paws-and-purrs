@@ -1,8 +1,9 @@
 import { useCallback, useEffect, useState } from 'react';
-import { Eye, Heart, Share2, Volume2, VolumeX, Camera, Sparkles, Wand2 } from 'lucide-react';
+import { Eye, Heart, Share2, Volume2, VolumeX, Camera, Sparkles, Wand2, Mail } from 'lucide-react';
 import { fetchPetBatch } from './services/petService';
 import { statsService } from './services/statsService';
 import { soundEngine } from './services/soundEngine';
+import { DreamyPostcard } from './components/DreamyPostcard';
 import { ArtPlayfield } from './components/ArtPlayfield';
 import { ReelsGallery } from './components/ReelsGallery';
 import { PhotoMosaic } from './components/PhotoMosaic';
@@ -20,7 +21,7 @@ function loadJSON(key, fallback) {
 }
 
 export default function App() {
-  const [mode, setMode] = useState('art'); // 'art' | 'photos' | 'mosaic'
+  const [mode, setMode] = useState('postcard'); // 'postcard' | 'art' | 'photos' | 'mosaic'
   const [soundOn, setSoundOn] = useState(false);
 
   const [wallPets, setWallPets] = useState([]);
@@ -80,7 +81,7 @@ export default function App() {
   const handleShare = async () => {
     if (navigator.share) {
       try {
-        await navigator.share({ title: '🐾', url: window.location.href });
+        await navigator.share({ title: 'Paws & Purrs 💌', url: window.location.href });
         return;
       } catch {
         // fallback to clipboard
@@ -98,7 +99,7 @@ export default function App() {
     <div className="minimal-app">
       {/* Ultra-minimal floating top HUD */}
       <header className="minimal-hud">
-        <button className="hud-chip logo-chip" onClick={() => setMode('art')} aria-label="Home">
+        <button className="hud-chip logo-chip" onClick={() => setMode('postcard')} aria-label="Home">
           🐾
         </button>
 
@@ -124,7 +125,9 @@ export default function App() {
         </div>
       </header>
 
-      {/* Main Pure-Visual Canvas */}
+      {/* Main Views (keeping every existing mode!) */}
+      {mode === 'postcard' && <DreamyPostcard onNotify={showToast} />}
+
       {mode === 'art' && <ArtPlayfield />}
 
       {mode === 'photos' && (
@@ -139,12 +142,21 @@ export default function App() {
 
       {mode === 'mosaic' && <PhotoMosaic />}
 
-      {/* Icon-Only Floating Mode Switcher */}
+      {/* Icon-Only Floating Mode Switcher (4 modes) */}
       <nav className="bottom-mode-dock" aria-label="Modes">
+        <button
+          className={`mode-dot-btn ${mode === 'postcard' ? 'active' : ''}`}
+          onClick={() => setMode('postcard')}
+          aria-label="Postcard"
+          title="Postcard"
+        >
+          <Mail size={19} />
+        </button>
         <button
           className={`mode-dot-btn ${mode === 'art' ? 'active' : ''}`}
           onClick={() => setMode('art')}
           aria-label="Playfield"
+          title="Playfield"
         >
           <Sparkles size={19} />
         </button>
@@ -152,6 +164,7 @@ export default function App() {
           className={`mode-dot-btn ${mode === 'photos' ? 'active' : ''}`}
           onClick={() => setMode('photos')}
           aria-label="Reels"
+          title="Reels"
         >
           <Camera size={19} />
         </button>
@@ -159,6 +172,7 @@ export default function App() {
           className={`mode-dot-btn ${mode === 'mosaic' ? 'active' : ''}`}
           onClick={() => setMode('mosaic')}
           aria-label="Mosaic"
+          title="Mosaic"
         >
           <Wand2 size={19} />
         </button>

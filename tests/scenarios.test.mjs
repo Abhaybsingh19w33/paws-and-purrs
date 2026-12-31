@@ -90,6 +90,17 @@ test('Stats service uses active CORS-enabled counter API (not deprecated v1 Coun
   assert.match(stats, /countapi\.mileshilliard\.com\/api\/v1/);
 });
 
+test('DreamyPostcard supports Send-a-Hug share links and keeps all existing modes', () => {
+  const app = read('src/App.jsx');
+  const card = read('src/components/DreamyPostcard.jsx');
+  assert.match(app, /useState\('postcard'\)/);
+  ['ArtPlayfield', 'ReelsGallery', 'PhotoMosaic', 'DreamyPostcard'].forEach((comp) => {
+    assert.ok(app.includes(comp), `Expected ${comp} in App.jsx`);
+  });
+  assert.match(card, /url\.searchParams\.set\('hug'/);
+  assert.match(card, /downloadPetPostcard/);
+});
+
 test('Production build output uses bundled relative assets (never raw /src/main.jsx)', () => {
   const distIndex = read('dist/index.html');
   assert.doesNotMatch(distIndex, /\/src\/main\.jsx/);
