@@ -1,15 +1,14 @@
 import { useCallback, useEffect, useState } from 'react';
-import { Eye, Heart, Share2, Volume2, VolumeX, Camera, Gift, Sparkles } from 'lucide-react';
+import { Eye, Heart, Share2, Volume2, VolumeX, Camera, Sparkles, Wand2 } from 'lucide-react';
 import { fetchPetBatch } from './services/petService';
 import { statsService } from './services/statsService';
 import { soundEngine } from './services/soundEngine';
 import { ArtPlayfield } from './components/ArtPlayfield';
-import { PolaroidWall } from './components/PolaroidWall';
-import { MysteryBox } from './components/MysteryBox';
+import { ReelsGallery } from './components/ReelsGallery';
+import { PhotoMosaic } from './components/PhotoMosaic';
 import { StatsDrawer } from './components/StatsDrawer';
 
 const FAV_KEY = 'paws_purrs_favorites_v2';
-const STICKER_KEY = 'paws_purrs_stickers_v2';
 
 function loadJSON(key, fallback) {
   try {
@@ -21,13 +20,12 @@ function loadJSON(key, fallback) {
 }
 
 export default function App() {
-  const [mode, setMode] = useState('art'); // 'art' | 'photos' | 'surprise'
+  const [mode, setMode] = useState('art'); // 'art' | 'photos' | 'mosaic'
   const [soundOn, setSoundOn] = useState(false);
 
   const [wallPets, setWallPets] = useState([]);
   const [loadingWall, setLoadingWall] = useState(false);
   const [favorites, setFavorites] = useState(() => loadJSON(FAV_KEY, []));
-  const [stickers, setStickers] = useState(() => loadJSON(STICKER_KEY, []));
 
   const [stats, setStats] = useState(() => statsService.getSnapshot());
   const [statsOpen, setStatsOpen] = useState(false);
@@ -37,7 +35,7 @@ export default function App() {
     setToastMsg(msg);
     setTimeout(() => {
       setToastMsg((prev) => (prev === msg ? '' : prev));
-    }, 1800);
+    }, 1600);
   }, []);
 
   useEffect(() => {
@@ -50,13 +48,9 @@ export default function App() {
     localStorage.setItem(FAV_KEY, JSON.stringify(favorites.slice(0, 60)));
   }, [favorites]);
 
-  useEffect(() => {
-    localStorage.setItem(STICKER_KEY, JSON.stringify(stickers));
-  }, [stickers]);
-
   const loadWallBatch = useCallback(async (append = false) => {
     setLoadingWall(true);
-    const batch = await fetchPetBatch(12, 'both');
+    const batch = await fetchPetBatch(10, 'both');
     setWallPets((prev) => (append ? [...prev, ...batch] : batch));
     setLoadingWall(false);
   }, []);
@@ -65,21 +59,13 @@ export default function App() {
     loadWallBatch(false);
   }, [loadWallBatch]);
 
-  const toggleFavorite = useCallback((pet, forceAdd = false) => {
+  const toggleFavorite = useCallback((pet) => {
     setFavorites((prev) => {
       const exists = prev.some((f) => f.url === pet.url);
-      if (exists && !forceAdd) return prev.filter((f) => f.url !== pet.url);
-      if (exists && forceAdd) return prev;
+      if (exists) return prev.filter((f) => f.url !== pet.url);
       return [pet, ...prev];
     });
   }, []);
-
-  const handleCollectMystery = useCallback((pet) => {
-    toggleFavorite(pet, true);
-    if (pet?.sticker?.id) {
-      setStickers((prev) => (prev.includes(pet.sticker.id) ? prev : [...prev, pet.sticker.id]));
-    }
-  }, [toggleFavorite]);
 
   const toggleSound = () => {
     const next = !soundOn;
@@ -142,27 +128,16 @@ export default function App() {
       {mode === 'art' && <ArtPlayfield />}
 
       {mode === 'photos' && (
-        <main className="photos-scroll">
-          <PolaroidWall
-            pets={wallPets}
-            favorites={favorites}
-            loading={loadingWall}
-            onLoadMore={() => loadWallBatch(true)}
-            onToggleFavorite={toggleFavorite}
-          />
-        </main>
+        <ReelsGallery
+          pets={wallPets}
+          favorites={favorites}
+          loading={loadingWall}
+          onLoadMore={() => loadWallBatch(true)}
+          onToggleFavorite={toggleFavorite}
+        />
       )}
 
-      {mode === 'surprise' && (
-        <main className="surprise-center">
-          <MysteryBox
-            filter="both"
-            collectedStickers={stickers}
-            onCollect={handleCollectMystery}
-            onNotify={showToast}
-          />
-        </main>
-      )}
+      {mode === 'mosaic' && <PhotoMosaic />}
 
       {/* Icon-Only Floating Mode Switcher */}
       <nav className="bottom-mode-dock" aria-label="Modes">
@@ -170,25 +145,22 @@ export default function App() {
           className={`mode-dot-btn ${mode === 'art' ? 'active' : ''}`}
           onClick={() => setMode('art')}
           aria-label="Playfield"
-          title="Playfield"
         >
           <Sparkles size={19} />
         </button>
         <button
           className={`mode-dot-btn ${mode === 'photos' ? 'active' : ''}`}
           onClick={() => setMode('photos')}
-          aria-label="Photos"
-          title="Photos"
+          aria-label="Reels"
         >
           <Camera size={19} />
         </button>
         <button
-          className={`mode-dot-btn ${mode === 'surprise' ? 'active' : ''}`}
-          onClick={() => setMode('surprise')}
-          aria-label="Surprise"
-          title="Surprise"
+          className={`mode-dot-btn ${mode === 'mosaic' ? 'active' : ''}`}
+          onClick={() => setMode('mosaic')}
+          aria-label="Mosaic"
         >
-          <Gift size={19} />
+          <Wand2 size={19} />
         </button>
       </nav>
 
