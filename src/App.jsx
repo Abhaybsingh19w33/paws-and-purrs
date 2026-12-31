@@ -1,9 +1,10 @@
 import { useCallback, useEffect, useState } from 'react';
-import { Eye, Heart, Share2, Volume2, VolumeX, Camera, Sparkles, Wand2, Mail } from 'lucide-react';
+import { Eye, Heart, Share2, Volume2, VolumeX, Camera, Sparkles, Wand2, Mail, Home } from 'lucide-react';
 import { fetchPetBatch } from './services/petService';
 import { statsService } from './services/statsService';
 import { soundEngine } from './services/soundEngine';
 import { DreamyPostcard } from './components/DreamyPostcard';
+import { CozyRoom } from './components/CozyRoom';
 import { ArtPlayfield } from './components/ArtPlayfield';
 import { ReelsGallery } from './components/ReelsGallery';
 import { PhotoMosaic } from './components/PhotoMosaic';
@@ -21,8 +22,10 @@ function loadJSON(key, fallback) {
 }
 
 export default function App() {
-  const [mode, setMode] = useState('postcard'); // 'postcard' | 'art' | 'photos' | 'mosaic'
+  const [mode, setMode] = useState('postcard'); // 'postcard' | 'room' | 'art' | 'photos' | 'mosaic'
   const [soundOn, setSoundOn] = useState(false);
+  const [mixerOpen, setMixerOpen] = useState(false);
+  const [levels, setLevels] = useState({ rain: 0.25, purr: 0.35, chimes: 0.2 });
 
   const [wallPets, setWallPets] = useState([]);
   const [loadingWall, setLoadingWall] = useState(false);
@@ -69,13 +72,30 @@ export default function App() {
   }, []);
 
   const toggleSound = () => {
-    const next = !soundOn;
-    setSoundOn(next);
-    soundEngine.setEnabled(next);
-    if (next) {
-      soundEngine.setAmbientLevel('chimes', 0.18);
-      soundEngine.setAmbientLevel('purr', 0.22);
+    if (!soundOn) {
+      setSoundOn(true);
+      soundEngine.setEnabled(true);
+      Object.entries(levels).forEach(([k, v]) => soundEngine.setAmbientLevel(k, v));
+      setMixerOpen(true);
+    } else {
+      setMixerOpen((o) => !o);
     }
+  };
+
+  const muteAll = () => {
+    setSoundOn(false);
+    setMixerOpen(false);
+    soundEngine.setEnabled(false);
+  };
+
+  const updateChannel = (channel, value) => {
+    const num = Number(value);
+    setLevels((prev) => ({ ...prev, [channel]: num }));
+    if (!soundOn && num > 0) {
+      setSoundOn(true);
+      soundEngine.setEnabled(true);
+    }
+    soundEngine.setAmbientLevel(channel, num);
   };
 
   const handleShare = async () => {
@@ -125,8 +145,43 @@ export default function App() {
         </div>
       </header>
 
+      {/* Compact Purrli-style Ambient Sound Popover */}
+      {mixerOpen && (
+        <div className="mini-mixer-popover" role="dialog" aria-label="Soundscape">
+          <div className="mini-mixer-row">
+            <span>😸</span>
+            <input
+              type="range" min="0" max="1" step="0.05"
+              value={levels.purr}
+              onChange={(e) => updateChannel('purr', e.target.value)}
+            />
+          </div>
+          <div className="mini-mixer-row">
+            <span>🌧</span>
+            <input
+              type="range" min="0" max="1" step="0.05"
+              value={levels.rain}
+              onChange={(e) => updateChannel('rain', e.target.value)}
+            />
+          </div>
+          <div className="mini-mixer-row">
+            <span>🔔</span>
+            <input
+              type="range" min="0" max="1" step="0.05"
+              value={levels.chimes}
+              onChange={(e) => updateChannel('chimes', e.target.value)}
+            />
+          </div>
+          <button className="mini-mixer-mute" onClick={muteAll}>
+            <VolumeX size={13} /> Mute
+          </button>
+        </div>
+      )}
+
       {/* Main Views (keeping every existing mode!) */}
       {mode === 'postcard' && <DreamyPostcard onNotify={showToast} />}
+
+      {mode === 'room' && <CozyRoom onNotify={showToast} />}
 
       {mode === 'art' && <ArtPlayfield />}
 
@@ -142,7 +197,7 @@ export default function App() {
 
       {mode === 'mosaic' && <PhotoMosaic />}
 
-      {/* Icon-Only Floating Mode Switcher (4 modes) */}
+      {/* Icon-Only Floating Mode Switcher (5 modes) */}
       <nav className="bottom-mode-dock" aria-label="Modes">
         <button
           className={`mode-dot-btn ${mode === 'postcard' ? 'active' : ''}`}
@@ -151,6 +206,14 @@ export default function App() {
           title="Postcard"
         >
           <Mail size={19} />
+        </button>
+        <button
+          className={`mode-dot-btn ${mode === 'room' ? 'active' : ''}`}
+          onClick={() => setMode('room')}
+          aria-label="Cozy Room"
+          title="Cozy Room"
+        >
+          <Home size={19} />
         </button>
         <button
           className={`mode-dot-btn ${mode === 'art' ? 'active' : ''}`}

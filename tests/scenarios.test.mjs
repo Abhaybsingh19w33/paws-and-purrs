@@ -94,11 +94,28 @@ test('DreamyPostcard supports Send-a-Hug share links and keeps all existing mode
   const app = read('src/App.jsx');
   const card = read('src/components/DreamyPostcard.jsx');
   assert.match(app, /useState\('postcard'\)/);
-  ['ArtPlayfield', 'ReelsGallery', 'PhotoMosaic', 'DreamyPostcard'].forEach((comp) => {
+  ['DreamyPostcard', 'CozyRoom', 'ArtPlayfield', 'ReelsGallery', 'PhotoMosaic'].forEach((comp) => {
     assert.ok(app.includes(comp), `Expected ${comp} in App.jsx`);
   });
   assert.match(card, /url\.searchParams\.set\('hug'/);
   assert.match(card, /downloadPetPostcard/);
+});
+
+test('CozyRoom includes snacks, visitors, weather toggle, decor, and care check-ins', () => {
+  const room = read('src/components/CozyRoom.jsx');
+  assert.match(room, /SNACKS/);
+  assert.match(room, /VISITORS/);
+  assert.match(room, /DECOR_ITEMS/);
+  assert.match(room, /CARE_CHECKS/);
+  assert.match(room, /toggleWeather/);
+});
+
+test('Sound mixer popover provides purr, rain, and chimes controls', () => {
+  const app = read('src/App.jsx');
+  assert.match(app, /mini-mixer-popover/);
+  assert.match(app, /updateChannel\('purr'/);
+  assert.match(app, /updateChannel\('rain'/);
+  assert.match(app, /updateChannel\('chimes'/);
 });
 
 test('Production build output uses bundled relative assets (never raw /src/main.jsx)', () => {
