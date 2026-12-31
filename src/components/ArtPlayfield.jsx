@@ -673,55 +673,57 @@ export function ArtPlayfield() {
       <canvas ref={canvasRef} className="playfield-canvas" />
 
       <div className="floating-tool-dock">
-        {/* Style Switcher */}
-        <div className="glass-cluster" role="group" aria-label="Style">
-          {STYLES.map((s) => (
+        <div className="dock-row">
+          {/* Style Switcher */}
+          <div className="glass-cluster" role="group" aria-label="Style">
+            {STYLES.map((s) => (
+              <button
+                key={s.id}
+                className={`glyph-btn ${style === s.id ? 'active' : ''}`}
+                onClick={() => setStyle(s.id)}
+              >
+                {s.icon}
+              </button>
+            ))}
+          </div>
+
+          {/* Size Dial */}
+          <div className="glass-cluster dial-cluster" role="group" aria-label="Size">
+            <span className="dial-icon">●</span>
+            <input
+              type="range"
+              min="0.65"
+              max="2.1"
+              step="0.05"
+              value={sizeScale}
+              onChange={(e) => setSizeScale(Number(e.target.value))}
+              className="mini-dial"
+              aria-label="Pet size"
+            />
+            <span className="dial-icon large">●</span>
+          </div>
+
+          {/* Pet Count +/- */}
+          <div className="glass-cluster count-cluster" role="group" aria-label="Count">
             <button
-              key={s.id}
-              className={`glyph-btn ${style === s.id ? 'active' : ''}`}
-              onClick={() => setStyle(s.id)}
+              className="glyph-btn small"
+              onClick={() => setPetCount((c) => Math.max(2, c - 1))}
+              aria-label="Fewer pets"
             >
-              {s.icon}
+              −
             </button>
-          ))}
-        </div>
-
-        {/* Size Dial */}
-        <div className="glass-cluster dial-cluster" role="group" aria-label="Size">
-          <span className="dial-icon">●</span>
-          <input
-            type="range"
-            min="0.65"
-            max="2.1"
-            step="0.05"
-            value={sizeScale}
-            onChange={(e) => setSizeScale(Number(e.target.value))}
-            className="mini-dial"
-            aria-label="Pet size"
-          />
-          <span className="dial-icon large">●</span>
-        </div>
-
-        {/* Pet Count +/- */}
-        <div className="glass-cluster count-cluster" role="group" aria-label="Count">
-          <button
-            className="glyph-btn small"
-            onClick={() => setPetCount((c) => Math.max(2, c - 1))}
-            aria-label="Fewer pets"
-          >
-            −
-          </button>
-          <span className="count-num">{petCount}</span>
-          <button
-            className="glyph-btn small"
-            onClick={() => {
-              setPetCount((c) => Math.min(12, c + 1));
-              soundEngine.playHeart();
-            }}
-            aria-label="More pets"
-          >
-            +
-          </button>
+            <span className="count-num">{petCount}</span>
+            <button
+              className="glyph-btn small"
+              onClick={() => {
+                setPetCount((c) => Math.min(12, c + 1));
+                soundEngine.playHeart();
+              }}
+              aria-label="More pets"
+            >
+              +
+            </button>
+          </div>
         </div>
 
         {/* 8 Interactive Toys */}

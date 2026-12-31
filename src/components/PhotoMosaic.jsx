@@ -166,13 +166,21 @@ export function PhotoMosaic() {
     window.addEventListener('resize', resize);
 
     const onMove = (e) => {
+      if (e.target.closest('button') || e.target.closest('input')) return;
       pointerRef.current.x = e.clientX;
       pointerRef.current.y = e.clientY;
       pointerRef.current.active = true;
     };
-    const onLeave = () => { pointerRef.current.active = false; };
-    window.addEventListener('pointermove', onMove);
-    window.addEventListener('pointerleave', onLeave);
+    const onEnd = () => {
+      pointerRef.current.active = false;
+      pointerRef.current.x = -999;
+      pointerRef.current.y = -999;
+    };
+    canvas.addEventListener('pointerdown', onMove);
+    canvas.addEventListener('pointermove', onMove);
+    window.addEventListener('pointerup', onEnd);
+    window.addEventListener('pointercancel', onEnd);
+    window.addEventListener('pointerleave', onEnd);
 
     const loop = () => {
       const W = window.innerWidth;
@@ -242,8 +250,11 @@ export function PhotoMosaic() {
     return () => {
       cancelAnimationFrame(rafId);
       window.removeEventListener('resize', resize);
-      window.removeEventListener('pointermove', onMove);
-      window.removeEventListener('pointerleave', onLeave);
+      canvas.removeEventListener('pointerdown', onMove);
+      canvas.removeEventListener('pointermove', onMove);
+      window.removeEventListener('pointerup', onEnd);
+      window.removeEventListener('pointercancel', onEnd);
+      window.removeEventListener('pointerleave', onEnd);
     };
   }, [sampleImageToDots]);
 
@@ -292,11 +303,9 @@ export function PhotoMosaic() {
           </button>
           <button
             className={`glyph-btn ${peekPhoto ? 'active' : ''}`}
-            onPointerDown={() => setPeekPhoto(true)}
-            onPointerUp={() => setPeekPhoto(false)}
-            onPointerLeave={() => setPeekPhoto(false)}
             onClick={() => setPeekPhoto((p) => !p)}
             aria-label="Peek photo"
+            title="Toggle photo"
           >
             <Eye size={18} />
           </button>
