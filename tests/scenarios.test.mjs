@@ -84,6 +84,12 @@ test('Mobile tap highlight blue flash is disabled globally', () => {
   assert.match(css, /user-select:\s*none;/);
 });
 
+test('Stats service uses active CORS-enabled counter API (not deprecated v1 CounterAPI)', () => {
+  const stats = read('src/services/statsService.js');
+  assert.doesNotMatch(stats, /api\.counterapi\.dev\/v1/);
+  assert.match(stats, /countapi\.mileshilliard\.com\/api\/v1/);
+});
+
 test('Production build output uses bundled relative assets (never raw /src/main.jsx)', () => {
   const distIndex = read('dist/index.html');
   assert.doesNotMatch(distIndex, /\/src\/main\.jsx/);

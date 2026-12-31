@@ -8,7 +8,7 @@ const SESSION_KEY = 'paws_purrs_session_v2';
 const VISITOR_KEY = 'paws_purrs_visitor_id_v2';
 
 const NAMESPACE = import.meta.env.VITE_COUNTER_NAMESPACE || 'paws-and-purrs-abhay';
-const API_BASE = `https://api.counterapi.dev/v1/${encodeURIComponent(NAMESPACE)}`;
+const API_BASE = 'https://countapi.mileshilliard.com/api/v1';
 
 const DEFAULT_STATS = {
   visits: 0,
@@ -99,11 +99,13 @@ function makeActivityEntry(type, species, petName) {
 }
 
 async function counterFetch(key, action = 'get') {
-  const path = action === 'up' ? `${API_BASE}/${key}/up` : `${API_BASE}/${key}`;
-  const res = await fetch(path, { mode: 'cors', cache: 'no-store' });
-  if (!res.ok) throw new Error('CounterAPI unavailable');
+  const fullKey = encodeURIComponent(`${NAMESPACE}-${key}`);
+  const op = action === 'up' ? 'hit' : 'get';
+  const res = await fetch(`${API_BASE}/${op}/${fullKey}`, { mode: 'cors', cache: 'no-store' });
+  if (res.status === 404 && op === 'get') return 0;
+  if (!res.ok) throw new Error('Counter API unavailable');
   const data = await res.json();
-  return typeof data?.count === 'number' ? data.count : null;
+  return typeof data?.value === 'number' ? data.value : null;
 }
 
 class StatsService {
@@ -171,13 +173,13 @@ class StatsService {
           isNew ? counterFetch('unique', 'up').catch(() => null) : counterFetch('unique', 'get').catch(() => null),
         ]);
         if (visits !== null) {
-          this.stats.visits = Math.max(this.stats.visits, visits);
+          this.stats.visits = visits;
           this.stats.cloudConnected = true;
         }
-        if (totalInt !== null) this.stats.totalInteractions = Math.max(this.stats.totalInteractions, totalInt);
-        if (catCount !== null) this.stats.speciesLove.cat = Math.max(this.stats.speciesLove.cat, catCount);
-        if (dogCount !== null) this.stats.speciesLove.dog = Math.max(this.stats.speciesLove.dog, dogCount);
-        if (uniqueCount !== null) this.stats.uniqueVisitors = Math.max(this.stats.uniqueVisitors, uniqueCount);
+        if (totalInt !== null) this.stats.totalInteractions = totalInt;
+        if (catCount !== null) this.stats.speciesLove.cat = catCount;
+        if (dogCount !== null) this.stats.speciesLove.dog = dogCount;
+        if (uniqueCount !== null) this.stats.uniqueVisitors = uniqueCount;
         saveLocalStats(this.stats);
         this.emit();
       } catch {
@@ -193,12 +195,12 @@ class StatsService {
           counterFetch('love_dog', 'get'),
         ]);
         if (visits !== null) {
-          this.stats.visits = Math.max(this.stats.visits, visits);
+          this.stats.visits = visits;
           this.stats.cloudConnected = true;
         }
-        if (totalInt !== null) this.stats.totalInteractions = Math.max(this.stats.totalInteractions, totalInt);
-        if (catCount !== null) this.stats.speciesLove.cat = Math.max(this.stats.speciesLove.cat, catCount);
-        if (dogCount !== null) this.stats.speciesLove.dog = Math.max(this.stats.speciesLove.dog, dogCount);
+        if (totalInt !== null) this.stats.totalInteractions = totalInt;
+        if (catCount !== null) this.stats.speciesLove.cat = catCount;
+        if (dogCount !== null) this.stats.speciesLove.dog = dogCount;
         saveLocalStats(this.stats);
         this.emit();
       } catch {
