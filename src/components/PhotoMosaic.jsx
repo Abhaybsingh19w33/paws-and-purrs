@@ -47,8 +47,9 @@ export function PhotoMosaic() {
   const sampleImageToDots = useCallback((img) => {
     const W = window.innerWidth;
     const H = window.innerHeight;
-    const maxW = W * 0.92;
-    const maxH = H * 0.78;
+    const isMobile = W < 640;
+    const maxW = isMobile ? W - 24 : W * 0.92;
+    const maxH = isMobile ? Math.max(220, H - 230) : H * 0.78;
     const aspect = img.width / (img.height || 1);
     let drawW = maxW;
     let drawH = drawW / aspect;
@@ -57,7 +58,7 @@ export function PhotoMosaic() {
       drawW = drawH * aspect;
     }
     const offsetX = (W - drawW) / 2;
-    const offsetY = (H - drawH) / 2 - 20;
+    const offsetY = isMobile ? 64 + (maxH - drawH) / 2 : (H - drawH) / 2 - 20;
     boundsRef.current = { x: offsetX, y: offsetY, w: drawW, h: drawH };
 
     const off = document.createElement('canvas');

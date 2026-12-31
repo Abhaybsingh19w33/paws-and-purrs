@@ -1637,6 +1637,7 @@ body {
   position: relative;
   width: 100%;
   min-height: 100vh;
+  min-height: 100dvh;
   overflow-x: hidden;
   background: radial-gradient(circle at 18% 18%, #ffe5ee 0%, transparent 45%),
     radial-gradient(circle at 82% 80%, #fff0d1 0%, transparent 48%),
@@ -1645,13 +1646,14 @@ body {
 
 .minimal-hud {
   position: fixed;
-  top: 14px;
-  left: 14px;
-  right: 14px;
+  top: max(12px, env(safe-area-inset-top));
+  left: 12px;
+  right: 12px;
   z-index: 30;
   display: flex;
   align-items: center;
   justify-content: space-between;
+  gap: 8px;
   pointer-events: none;
 }
 
@@ -1711,6 +1713,7 @@ body {
   inset: 0;
   width: 100vw;
   height: 100vh;
+  height: 100dvh;
   overflow: hidden;
   touch-action: none;
 }
@@ -1880,19 +1883,20 @@ body {
   inset: 0;
   width: 100vw;
   height: 100vh;
+  height: 100dvh;
   background: #fff7f0;
 }
 
 .gallery-toggle-fab {
   position: fixed;
-  top: 66px;
-  right: 14px;
+  top: max(60px, calc(env(safe-area-inset-top) + 48px));
+  right: 12px;
   z-index: 32;
-  width: 40px;
-  height: 40px;
+  width: 38px;
+  height: 38px;
   border-radius: 50%;
   border: 1px solid rgba(120, 62, 58, 0.14);
-  background: rgba(255, 253, 250, 0.86);
+  background: rgba(255, 253, 250, 0.88);
   backdrop-filter: blur(12px);
   color: var(--text);
   display: grid;
@@ -1907,6 +1911,7 @@ body {
   overflow-y: auto;
   scroll-snap-type: y mandatory;
   scrollbar-width: none;
+  -webkit-overflow-scrolling: touch;
 }
 
 .reels-feed::-webkit-scrollbar {
@@ -1917,11 +1922,12 @@ body {
   position: relative;
   width: 100vw;
   height: 100vh;
+  height: 100dvh;
   scroll-snap-align: start;
   scroll-snap-stop: always;
   display: grid;
   place-items: center;
-  padding: 58px 14px 82px;
+  padding: 62px 14px 82px;
   overflow: hidden;
 }
 
@@ -2018,17 +2024,83 @@ body {
   display: block;
 }
 
-@media (max-width: 640px) {
-  .reel-slide {
+@media (max-width: 700px) {
+  .hud-chip {
+    height: 36px;
+    padding: 0 10px;
+    font-size: 0.78rem;
+  }
+
+  .logo-chip {
+    padding: 0 10px;
+    font-size: 1.1rem;
+  }
+
+  .icon-chip {
+    width: 36px;
     padding: 0;
   }
 
+  .floating-tool-dock {
+    bottom: calc(68px + env(safe-area-inset-bottom));
+    flex-wrap: nowrap;
+    justify-content: flex-start;
+    overflow-x: auto;
+    width: calc(100vw - 16px);
+    max-width: calc(100vw - 16px);
+    padding: 2px 4px;
+    gap: 8px;
+    scrollbar-width: none;
+    -webkit-overflow-scrolling: touch;
+  }
+
+  .floating-tool-dock::-webkit-scrollbar {
+    display: none;
+  }
+
+  .glass-cluster {
+    flex: 0 0 auto;
+    padding: 4px;
+    gap: 2px;
+  }
+
+  .glyph-btn {
+    width: 34px;
+    height: 34px;
+    font-size: 1.02rem;
+  }
+
+  .mini-dial {
+    width: 62px;
+  }
+
+  .bottom-mode-dock {
+    bottom: max(12px, env(safe-area-inset-bottom));
+    padding: 5px;
+    gap: 6px;
+  }
+
+  .mode-dot-btn {
+    width: 44px;
+    height: 38px;
+  }
+
+  .reel-slide {
+    padding: 58px 8px calc(76px + env(safe-area-inset-bottom));
+  }
+
   .reel-media-wrap {
-    border-radius: 0;
+    border-radius: 18px;
   }
 
   .reel-actions {
-    right: 12px;
-    bottom: 92px;
+    right: 16px;
+    bottom: calc(92px + env(safe-area-inset-bottom));
+    gap: 10px;
+  }
+
+  .reel-fab {
+    width: 44px;
+    height: 44px;
   }
 }

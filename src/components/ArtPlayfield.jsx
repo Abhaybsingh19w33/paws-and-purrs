@@ -405,8 +405,12 @@ export function ArtPlayfield() {
   const canvasRef = useRef(null);
   const [style, setStyle] = useState('dots');
   const [toyType, setToyType] = useState('butterfly');
-  const [sizeScale, setSizeScale] = useState(1.25);
-  const [petCount, setPetCount] = useState(4);
+  const [sizeScale, setSizeScale] = useState(() =>
+    typeof window !== 'undefined' && window.innerWidth < 640 ? 0.82 : 1.25
+  );
+  const [petCount, setPetCount] = useState(() =>
+    typeof window !== 'undefined' && window.innerWidth < 640 ? 2 : 4
+  );
 
   const styleRef = useRef(style);
   const toyTypeRef = useRef(toyType);
@@ -501,11 +505,12 @@ export function ArtPlayfield() {
       toy.x += toy.vx;
       toy.y += toy.vy;
 
-      const pad = 70;
+      const pad = W < 640 ? 44 : 70;
+      const bottomLimit = W < 640 ? H - 175 : H - 150;
       if (toy.x < pad) { toy.x = pad; toy.vx = Math.abs(toy.vx) * 0.9; }
       if (toy.x > W - pad) { toy.x = W - pad; toy.vx = -Math.abs(toy.vx) * 0.9; }
-      if (toy.y < 85) { toy.y = 85; toy.vy = Math.abs(toy.vy) * 0.9; }
-      if (toy.y > H - 150) { toy.y = H - 150; toy.vy = -Math.abs(toy.vy) * 0.85; }
+      if (toy.y < 76) { toy.y = 76; toy.vy = Math.abs(toy.vy) * 0.9; }
+      if (toy.y > bottomLimit) { toy.y = bottomLimit; toy.vy = -Math.abs(toy.vy) * 0.85; }
 
       const activePets = pets.slice(0, activeCount);
 
